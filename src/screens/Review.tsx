@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { CustomFoodForm } from '../components/CustomFoodForm'
 import { deleteMeal, getMeal, saveMeal } from '../db/repo'
+import { customToFood, portionOptionsFor } from '../lib/foods'
+import { uid } from '../lib/uid'
 import { analyzeText } from '../lib/analyze'
 import { GENERIC_UNIT_GRAMS, parseQuantityAnswer } from '../lib/localParser'
 import { itemMacros, mealTotals } from '../lib/nutrition'
 import { listen, speechSupported } from '../lib/speech'
-import type { Meal, MealItem, MealSource, MealType, PortionOption, Settings } from '../lib/types'
+import type { CustomFood, Meal, MealItem, MealSource, MealType, PortionOption, Settings } from '../lib/types'
 import { MEAL_LABEL } from './Home'
 
 const UNIT_LABEL: Record<string, string> = { g: 'g', ml: 'ml' }
@@ -35,6 +38,7 @@ export function Review({ mealId, text = '', source = 'voice', settings, kcalTarg
   const [adding, setAdding] = useState('')
   const [confirmDel, setConfirmDel] = useState(false)
   const [listeningFor, setListeningFor] = useState<string>()
+  const [newFood, setNewFood] = useState<string | null>(null) // name to prefill, or null = closed
   const qtyRefs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const run = async (t: string, append = false) => {
@@ -73,6 +77,19 @@ export function Review({ mealId, text = '', source = 'voice', settings, kcalTarg
       l?.stop()
     }, () => setListeningFor(undefined))
     if (!l) { setListeningFor(undefined); qtyRefs.current[it.id]?.focus() }
+  }
+
+  /** a custom food was just created: put it in the meal (1 portion) and drop it from "unknown" */
+  const addCustom = (c: CustomFood) => {
+    const f = customToFood(c)
+    const isMass = c.unit === 'g' || c.unit === 'ml'
+    setItems((l) => [...l, {
+      id: uid(), name: f.name, qty: isMass ? c.gramsPerUnit : 1, unit: c.unit, gramsPerUnit: f.units[c.unit],
+      per100: f.per100, confidence: 'high', portionOptions: portionOptionsFor(f), units: f.units,
+    }])
+    setUnknown((u) => u.filter((w) => w !== newFood))
+    if (warning?.startsWith('ما عرفت ولا')) setWarning(undefined)
+    setNewFood(null)
   }
 
   const totals = mealTotals(items)
@@ -146,7 +163,14 @@ export function Review({ mealId, text = '', source = 'voice', settings, kcalTarg
         )
       })}
 
-      {!busy && unknown.length > 0 && <div className="warn">ما عرفت: {unknown.join('، ')} — أضفها تحت بالاسم والكمية.</div>}
+      {!busy && unknown.length > 0 && (
+        <div className="warn">
+          ما عرفت هذي الكلمات. لو هي أكلة، اضغطها وأضف قيمها مرة وحدة، والتطبيق بيتذكرها:
+          <div className="row mt-s" style={{ flexWrap: 'wrap', gap: 6 }}>
+            {unknown.map((w) => <button key={w} className="chip neutral" style={{ flex: 'none', padding: '6px 10px' }} onClick={() => setNewFood(w)}>➕ {w}</button>)}
+          </div>
+        </div>
+      )}
 
       {!busy && (
         <div className="row mt">
@@ -155,6 +179,8 @@ export function Review({ mealId, text = '', source = 'voice', settings, kcalTarg
           <button className="ghost" style={{ padding: '12px 14px' }} disabled={!adding.trim()} onClick={() => { run(adding, true); setAdding('') }}>أضف</button>
         </div>
       )}
+      {!busy && <button className="link mt" onClick={() => setNewFood('')} data-testid="new-food">＋ أكلة جديدة مب موجودة (بقيمها)</button>}
+      {newFood !== null && <CustomFoodForm initialName={newFood} onCancel={() => setNewFood(null)} onDone={addCustom} />}
 
       {!busy && items.length > 0 && (
         <div className="tot">

@@ -1,7 +1,7 @@
 // Offline parser: turns "تغديت صحن رز مع 150 جرام دجاج وشربت لبن" into meal items
 // using the local food database. Used when there is no API key, and as a safety net
 // when the AI call fails. The AI parser (ai.ts) returns the same ParsedMeal shape.
-import { FOODS, normalizeArabic, portionOptionsFor, type Food } from './foods'
+import { allFoods, foodsVersion, normalizeArabic, portionOptionsFor, type Food } from './foods'
 import type { Confidence, MealItem, MealType } from './types'
 import { uid } from './uid'
 
@@ -51,11 +51,20 @@ const SIZE_WORDS: Record<string, 0 | 1 | 2> = {
 const FILLER = new Set(['مع', 'و', 'في', 'من', 'على', 'او', 'ثم', 'بعدين', 'وبعدين', 'اكلت', 'تغديت', 'تعشيت', 'فطرت', 'شربت', 'كليت', 'اليوم', 'الصبح', 'العصر', 'الليل', 'انا', 'حق', 'فيه', 'ومعه', 'ومعها', 'معه', 'معها', 'كان', 'بس', 'تقريبا', 'يعني', 'سناك', 'غدا', 'غداء', 'عشا', 'عشاء', 'فطور', 'ريوق'])
 
 interface AliasEntry { tokens: string[]; food: Food }
-const ALIASES: AliasEntry[] = FOODS.flatMap((food) =>
-  [food.name, ...food.aliases].map((a) => ({ tokens: normalizeArabic(a).replace(/[()]/g, '').split(' '), food })),
-).sort((a, b) => b.tokens.length - a.tokens.length || b.tokens.join('').length - a.tokens.join('').length)
-
-const ALIAS_WORDS = new Set(ALIASES.flatMap((a) => a.tokens))
+let ALIASES: AliasEntry[] = []
+let ALIAS_WORDS = new Set<string>()
+let builtFor = -1
+/** rebuilt whenever the user adds/removes a custom food */
+function ensureAliases() {
+  if (builtFor === foodsVersion()) return
+  builtFor = foodsVersion()
+  ALIASES = allFoods().flatMap((food) =>
+    [food.name, ...food.aliases].map((a) => ({ tokens: normalizeArabic(a).replace(/[()]/g, '').split(' ').filter(Boolean), food })),
+  ).filter((a) => a.tokens.length)
+    // longest first; on ties the earlier food (custom foods come first) wins thanks to a stable sort
+    .sort((a, b) => b.tokens.length - a.tokens.length || b.tokens.join('').length - a.tokens.join('').length)
+  ALIAS_WORDS = new Set(ALIASES.flatMap((a) => a.tokens))
+}
 
 function isKnownWord(t: string): boolean {
   return ALIAS_WORDS.has(t) || t in UNIT_WORDS || t in NUMBER_WORDS || t in SIZE_WORDS || FILLER.has(t)
@@ -76,6 +85,7 @@ function cleanToken(raw: string): string {
 }
 
 export function tokenize(text: string): string[] {
+  ensureAliases()
   return normalizeArabic(text)
     .replace(/(\d)([^\d\s.])/g, '$1 $2') // "200جرام" → "200 جرام"
     .replace(/[،,+.!?؟:;\-–—"“”'()]/g, (c) => (c === '.' ? '.' : ' '))

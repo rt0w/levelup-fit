@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useToast } from './components/Toast'
 import { db } from './db/db'
-import { saveMeal, useAllMealDaysAndXp, useMealsOn, useProfile, useSettings } from './db/repo'
+import { ensurePlan, saveMeal, useActiveWorkout, useAllMealDaysAndXp, useCustomFoods, useMealsOn, usePlan, useProfile, useSettings, useWorkouts } from './db/repo'
 import { dayKey } from './lib/dates'
 import { levelFromXp, titleFor } from './lib/game'
 import { computeTargets, sumMacros } from './lib/nutrition'
-import type { Meal, MealSource } from './lib/types'
+import { exercise } from './lib/exercises'
+import { dayCalorieShift } from './lib/program'
+import type { Meal, MealSource, Workout } from './lib/types'
+import { ActiveWorkout } from './screens/ActiveWorkout'
+import { EditDay } from './screens/EditDay'
+import { startWorkout, Workouts } from './screens/Workouts'
 import { Capture } from './screens/Capture'
 import { Home, MEAL_LABEL } from './screens/Home'
 import { Onboarding } from './screens/Onboarding'
@@ -18,6 +23,9 @@ type Route =
   | { name: 'review'; text?: string; source?: MealSource; mealId?: string }
   | { name: 'settings' }
   | { name: 'locked'; tab: string }
+  | { name: 'workouts' }
+  | { name: 'active' }
+  | { name: 'editDay'; dayId: string }
 
 export default function App() {
   const profile = useProfile()
@@ -27,12 +35,21 @@ export default function App() {
   const today = dayKey()
   const meals = useMealsOn(today)
   const { xp } = useAllMealDaysAndXp()
+  useCustomFoods() // registers "my foods" with the parser
+  const planQ = usePlan()
+  const plan = planQ ?? undefined
+  useEffect(() => { if (planQ === undefined) ensurePlan() }, [planQ])
+  const active = useActiveWorkout()
+  const history = useWorkouts()
   useEffect(() => { window.scrollTo(0, 0) }, [route]) // braces: newer browsers return a Promise here
 
   if (profile === null) return null // still loading
   if (!profile) return <div className="app"><Onboarding /></div>
 
-  const targets = computeTargets(profile)
+  const base = computeTargets(profile)
+  // training days get more carbs, rest days fewer (weekly average unchanged)
+  const shift = dayCalorieShift(plan, today)
+  const targets = { ...base, kcal: base.kcal + shift, carbs: Math.max(50, base.carbs + Math.round(shift / 4)) }
   const eatenKcal = sumMacros(meals.map((m) => m.totals)).kcal
   const home = () => setRoute({ name: 'home' })
 
@@ -63,17 +80,41 @@ export default function App() {
     home()
   }
 
-  const tab = route.name === 'locked' ? route.tab : route.name === 'home' ? 'home' : ''
-  const showChrome = route.name === 'home' || route.name === 'locked'
+  const onWorkoutFinished = (w: Workout | undefined) => {
+    if (w && w.exercises.length) {
+      const before = levelFromXp(xp).level, after = levelFromXp(xp + w.xp).level
+      toast({
+        title: `💪 خلصت تمرين ${w.dayName}!`,
+        body: (
+          <>
+            <span className="num">{w.exercises.reduce((a, e) => a + e.sets.length, 0)}</span> مجموعة · <span className="num">{w.volume.toLocaleString('en-US')}</span> kg · <span className="xp">+{w.xp} XP</span>
+            {w.prs.length > 0 && <div style={{ color: 'var(--yellow)' }}>🏆 رقم قياسي جديد: {w.prs.map((id) => exercise(id).name).join('، ')}</div>}
+            {after > before && <div className="bold" style={{ color: 'var(--lime)' }}>⬆️ LEVEL UP! وصلت LV {after} — {titleFor(after)}</div>}
+          </>
+        ),
+      })
+    } else toast({ title: 'ما انحفظ التمرين — ما سجلت ولا مجموعة', kind: 'info' })
+    setRoute({ name: 'workouts' })
+  }
+
+  const tab = route.name === 'locked' ? route.tab : route.name === 'home' ? 'home' : route.name === 'workouts' ? 'workouts' : ''
+  const showChrome = route.name === 'home' || route.name === 'locked' || route.name === 'workouts'
 
   return (
     <div className="app">
-      {route.name === 'home' && <Home profile={profile} targets={targets} onEditMeal={(id) => setRoute({ name: 'review', mealId: id })} />}
+      {route.name === 'home' && (
+        <Home profile={profile} targets={targets} shift={shift} plan={plan} history={history} active={active}
+          onEditMeal={(id) => setRoute({ name: 'review', mealId: id })}
+          onOpenWorkout={async (startDay) => { if (startDay && plan && !active) await startWorkout(plan, startDay, history); setRoute(startDay || active ? { name: 'active' } : { name: 'workouts' }) }} />
+      )}
+      {route.name === 'workouts' && plan && <Workouts plan={plan} profile={profile} active={active} onOpenActive={() => setRoute({ name: 'active' })} onEditDay={(dayId) => setRoute({ name: 'editDay', dayId })} />}
+      {route.name === 'active' && active && <ActiveWorkout active={active} onFinished={onWorkoutFinished} onClose={() => setRoute({ name: 'workouts' })} />}
+      {route.name === 'editDay' && plan && <EditDay plan={plan} dayId={route.dayId} onClose={() => setRoute({ name: 'workouts' })} />}
       {route.name === 'locked' && (
         <div className="screen center">
           <div style={{ fontSize: 60, marginTop: 80 }}>🔒</div>
-          <div className="title mt">{route.tab === 'workouts' ? 'التمارين' : 'التقدّم'}</div>
-          <p className="muted mt-s">{route.tab === 'workouts' ? 'خطة دفع / سحب / أرجل، الروتين، تسجيل المجموعات ومؤقت الراحة — المرحلة 4' : 'رسوم الوزن والسعرات والأرقام القياسية — المرحلة 5'}</p>
+          <div className="title mt">التقدّم</div>
+          <p className="muted mt-s">رسوم الوزن والسعرات والأرقام القياسية — المرحلة الجاية</p>
         </div>
       )}
       {route.name === 'capture' && (
@@ -87,14 +128,14 @@ export default function App() {
 
       {showChrome && (
         <>
-          <div className="fab">
+          {route.name === 'home' && <div className="fab">
             <button className="sub-fab" disabled title="الصورة — المرحلة 3" aria-label="صورة">📷</button>
             <button className="mic" aria-label="سجّل وجبة بالصوت" data-testid="mic" onClick={() => setRoute({ name: 'capture', mode: 'voice' })}>🎙️</button>
             <button className="sub-fab" aria-label="اكتب وجبة" data-testid="type" onClick={() => setRoute({ name: 'capture', mode: 'text' })}>⌨️</button>
-          </div>
+          </div>}
           <nav className="nav">
             <button className={tab === 'home' ? 'on' : ''} onClick={home}><span>🏠</span>اليوم</button>
-            <button className={tab === 'workouts' ? 'on' : ''} onClick={() => setRoute({ name: 'locked', tab: 'workouts' })}><span>🏋️</span>التمارين</button>
+            <button className={tab === 'workouts' ? 'on' : ''} onClick={() => setRoute({ name: 'workouts' })} data-testid="tab-workouts"><span>🏋️</span>التمارين</button>
             <button className={tab === 'progress' ? 'on' : ''} onClick={() => setRoute({ name: 'locked', tab: 'progress' })}><span>📈</span>التقدّم</button>
             <button onClick={() => setRoute({ name: 'settings' })}><span>⚙️</span>الإعدادات</button>
           </nav>

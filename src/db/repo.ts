@@ -5,7 +5,9 @@ import { DEFAULT_MODEL } from '../lib/config'
 import { dayKey } from '../lib/dates'
 import { XP } from '../lib/game'
 import { mealTotals } from '../lib/nutrition'
-import type { Meal, Profile, Settings } from '../lib/types'
+import { customToFood, setExtraFoods } from '../lib/foods'
+import { defaultPlan, findPrs, workoutVolume } from '../lib/program'
+import type { CustomFood, Meal, Plan, Profile, Settings, Workout } from '../lib/types'
 import { uid } from '../lib/uid'
 
 export const DEFAULT_SETTINGS: Settings = { id: 'settings', model: DEFAULT_MODEL, speechLang: 'ar-OM' }
@@ -18,8 +20,10 @@ export const useAllMealDaysAndXp = () =>
   useLiveQuery(async () => {
     const all = await db.meals.toArray()
     const water = await db.water.toArray()
-    const xp = all.reduce((a, m) => a + (m.xp ?? 0), 0) + water.reduce((a, w) => a + Math.floor(w.ml / 250) * XP.water, 0)
-    return { days: new Set(all.map((m) => m.date)), xp }
+    const workouts = await db.workouts.toArray()
+    const xp = all.reduce((a, m) => a + (m.xp ?? 0), 0) + water.reduce((a, w) => a + Math.floor(w.ml / 250) * XP.water, 0) + workouts.reduce((a, w) => a + w.xp, 0)
+    // a day counts for the streak if you logged food or trained
+    return { days: new Set([...all.map((m) => m.date), ...workouts.map((w) => w.date)]), xp }
   }, [], { days: new Set<string>(), xp: 0 })
 
 export const saveProfile = (p: Profile) => db.profile.put(p)
@@ -52,3 +56,51 @@ export function addWater(date: string, deltaMl: number) {
     await db.water.put({ date, ml: Math.max(0, cur + deltaMl) })
   })
 }
+
+// ---------- custom foods ----------
+export const useCustomFoods = () =>
+  useLiveQuery(async () => {
+    const list = await db.customFoods.orderBy('name').toArray()
+    setExtraFoods(list.map(customToFood)) // keep the parser in sync
+    return list
+  }, [], [] as CustomFood[])
+export async function saveCustomFood(c: Omit<CustomFood, 'id' | 'createdAt'> & { id?: string }) {
+  const food: CustomFood = { ...c, id: c.id ?? uid(), createdAt: new Date().toISOString() }
+  await db.customFoods.put(food)
+  const all = await db.customFoods.toArray()
+  setExtraFoods(all.map(customToFood))
+  return food
+}
+export async function deleteCustomFood(id: string) {
+  await db.customFoods.delete(id)
+  setExtraFoods((await db.customFoods.toArray()).map(customToFood))
+}
+
+// ---------- gym ----------
+/** null while loading, undefined if none saved yet (call ensurePlan) */
+export const usePlan = () => useLiveQuery(() => db.plan.get('plan'), [], null as Plan | undefined | null)
+export const ensurePlan = async () => { if (!(await db.plan.get('plan'))) await db.plan.put(defaultPlan()) }
+export const savePlan = (p: Plan) => db.plan.put(p)
+export const useWorkouts = () => useLiveQuery(() => db.workouts.orderBy('startedAt').reverse().toArray(), [], [] as Workout[])
+export const useActiveWorkout = () => useLiveQuery(async () => (await db.active.get('active')) ?? null, [], null as (Workout & { key: 'active' }) | null)
+export const saveActive = (w: Workout) => db.active.put({ ...w, key: 'active' })
+export const discardActive = () => db.active.delete('active')
+
+/** finish the active workout: drop empty sets, compute volume/PRs/XP, archive it */
+export async function finishActive(): Promise<Workout | undefined> {
+  return db.transaction('rw', db.active, db.workouts, async () => {
+    const a = await db.active.get('active')
+    if (!a) return
+    const { key: _key, ...w } = a
+    const exercises = w.exercises.map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) })).filter((e) => e.sets.length)
+    const history = await db.workouts.toArray()
+    const done: Workout = { ...w, exercises, finishedAt: new Date().toISOString() }
+    done.volume = workoutVolume(done)
+    done.prs = findPrs(done, history)
+    done.xp = exercises.length ? XP.workout + done.prs.length * 20 : 0
+    if (exercises.length) await db.workouts.put(done)
+    await db.active.delete('active')
+    return done
+  })
+}
+export const deleteWorkout = (id: string) => db.workouts.delete(id)

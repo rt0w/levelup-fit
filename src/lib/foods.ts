@@ -123,8 +123,28 @@ export function normalizeArabic(s: string): string {
     .trim()
 }
 
+// ---- user's own foods (from the "أكلة جديدة" form), registered at runtime ----
+let EXTRA: Food[] = []
+let version = 0
+export function setExtraFoods(list: Food[]) { EXTRA = list; version++ }
+export const foodsVersion = () => version
+/** custom foods first, so the user's values win over the built-in ones */
+export const allFoods = (): Food[] => [...EXTRA, ...FOODS]
+
+export function customToFood(c: { id: string; name: string; aliases: string[]; unit: string; gramsPerUnit: number; perUnit: Macros }): Food {
+  const f = 100 / (c.gramsPerUnit || 100)
+  const per100: Macros = { kcal: c.perUnit.kcal * f, protein: c.perUnit.protein * f, carbs: c.perUnit.carbs * f, fat: c.perUnit.fat * f }
+  const isMass = c.unit === 'g' || c.unit === 'ml'
+  return {
+    id: 'custom:' + c.id, name: c.name, aliases: [c.name, ...c.aliases], per100, unit: c.unit,
+    units: { g: 1, [c.unit]: isMass ? 1 : c.gramsPerUnit || 100 },
+    sizes: isMass ? [Math.round(c.gramsPerUnit * 0.5), c.gramsPerUnit, Math.round(c.gramsPerUnit * 1.5)] : [0.5, 1, 2],
+  }
+}
+
 export function findFoodByName(name: string): Food | undefined {
   const n = normalizeArabic(name)
+  const FOODS = allFoods()
   return (
     FOODS.find((f) => normalizeArabic(f.name) === n || f.aliases.some((a) => normalizeArabic(a) === n)) ??
     FOODS.find((f) => f.aliases.some((a) => n.includes(normalizeArabic(a))))

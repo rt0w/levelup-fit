@@ -90,3 +90,83 @@ export interface Settings {
   model: string
   speechLang: string
 }
+
+// ---------- custom foods ----------
+export interface CustomFood {
+  id: string
+  name: string
+  aliases: string[]
+  unit: string // portion unit the user thinks in: حبة / صحن / قطعة / علبة / g
+  gramsPerUnit: number // 100 when unknown — values are then simply "per portion"
+  perUnit: Macros // nutrition for ONE unit, as printed on the label / menu
+  createdAt: string
+}
+
+// ---------- gym ----------
+export type Muscle = 'chest' | 'shoulders' | 'triceps' | 'back' | 'biceps' | 'rear_delts' | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'core'
+
+export interface Exercise {
+  id: string
+  name: string // Arabic
+  en: string
+  muscle: Muscle
+  equipment: 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight'
+  compound: boolean
+  /** kg added when progressing */
+  step: number
+  tip?: string
+}
+
+export interface PlannedExercise {
+  exerciseId: string
+  sets: number
+  repMin: number
+  repMax: number
+  restSec: number
+}
+
+export interface WorkoutDay {
+  id: string
+  name: string // دفع / سحب / أرجل
+  focus: string
+  icon: string
+  exercises: PlannedExercise[]
+  finisher?: string
+}
+
+export interface Plan {
+  id: 'plan'
+  name: string
+  days: WorkoutDay[]
+  /** weekdays to train, 0 = Sunday */
+  weekdays: number[]
+  /** length of one block in weeks; the last week of each block is a lighter (deload) week */
+  blockWeeks: number
+  startedAt: string
+}
+
+export interface SetLog {
+  kg: number | null
+  reps: number | null
+  done: boolean
+}
+
+export interface ExerciseLog {
+  exerciseId: string
+  target: PlannedExercise
+  sets: SetLog[]
+}
+
+export interface Workout {
+  id: string
+  date: string
+  dayId: string
+  dayName: string
+  startedAt: string
+  finishedAt?: string
+  exercises: ExerciseLog[]
+  deload: boolean
+  volume: number
+  prs: string[] // exercise ids with a new personal record
+  xp: number
+}

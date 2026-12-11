@@ -41,3 +41,15 @@ describe('local parser', () => {
     expect(r.unknown).toContain('كنافه')
   })
 })
+
+import { customToFood, setExtraFoods } from './foods'
+describe('custom foods', () => {
+  it('are recognised after being registered, with per-portion values', () => {
+    expect(parseMealLocal('اكلت قطعتين كنافة').items).toHaveLength(0)
+    setExtraFoods([customToFood({ id: 'k', name: 'كنافة', aliases: ['كنافه نابلسيه'], unit: 'قطعة', gramsPerUnit: 120, perUnit: { kcal: 450, protein: 7, carbs: 55, fat: 22 } })])
+    const r = parseMealLocal('اكلت قطعتين كنافة')
+    expect(r.items[0]).toMatchObject({ name: 'كنافة', qty: 2, unit: 'قطعة' })
+    expect(mealTotals(r.items).kcal).toBe(900)
+    setExtraFoods([])
+  })
+})

@@ -176,3 +176,20 @@ input, textarea, select { font: inherit; color: var(--text); }
 
 .modal-bg { position: fixed; inset: 0; background: #000a; z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
 .modal { width: 100%; max-width: 480px; background: #10101c; border: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + var(--safe-bottom)); }
+
+/* ---- gym ---- */
+.setgrid { display: grid; grid-template-columns: 26px 1fr 72px 62px 44px; gap: 8px; align-items: center; padding: 5px 0; text-align: center; }
+.setgrid.head { padding: 0; }
+.setgrid input { width: 100%; background: #1d1d3a; border: 1px solid #3a3a77; border-radius: 10px; padding: 8px 4px; text-align: center; outline: none; font-size: 16px; }
+.setgrid input:focus { border-color: var(--cyan); }
+.setgrid.done { background: #0f2a1d; border-radius: 10px; }
+.setgrid.done input { border-color: #39ff8855; background: transparent; }
+.check { width: 40px; height: 36px; border-radius: 10px; background: #24243f; color: var(--dim); font-weight: 900; }
+.check.on { background: var(--green); color: #03130b; box-shadow: 0 0 10px var(--green); }
+.restbar { position: fixed; bottom: calc(12px + var(--safe-bottom)); left: 12px; right: 12px; max-width: 456px; margin: 0 auto; z-index: 20;
+  background: #10101ef2; backdrop-filter: blur(10px); border: 1px solid var(--cyan); box-shadow: 0 0 24px #00f0ff44; border-radius: 18px; padding: 10px 14px; }
+.daycard { margin-top: 10px; border-radius: 18px; padding: 12px 14px; background: linear-gradient(120deg, #1d0f36, #12122a); border: 1px solid #3d2a77; }
+.badge { display: inline-block; border-radius: 8px; padding: 1px 7px; font-size: 11px; font-weight: 800; }
+.badge.pr { background: #2a2408; color: var(--yellow); border: 1px solid #ffc83c88; }
+.daychip { flex: 1; border: 1px solid var(--line); background: #11111e; border-radius: 10px; padding: 8px 0; font-size: 12px; font-weight: 800; color: var(--dim); }
+.daychip.on { border-color: var(--purple); color: #fff; background: #2a0f45; box-shadow: 0 0 10px #b026ff55; }
