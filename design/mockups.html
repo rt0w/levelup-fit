@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Press+Start+2P&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0b10;font-family:Cairo,sans-serif;padding:28px;color:#fff}
+.row{display:flex;gap:28px;justify-content:center;margin-bottom:14px}
+.cap{font-size:22px;font-weight:900;text-align:center;margin:6px 0 18px;color:#cfd3ff}
+.label{font-size:15px;text-align:center;color:#8a8fb0;margin-top:8px}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;border:10px solid #1c1c24;box-shadow:0 20px 60px #0008}
+.scr{position:absolute;inset:0;padding:18px 18px 0;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+
+/* ===================== NEON ===================== */
+.neon .scr{background:radial-gradient(circle at 80% -10%,#2a1050 0,#0d0d18 45%,#08080f 100%)}
+.neon .en{font-family:'Chakra Petch',sans-serif}
+.neon .top{display:flex;align-items:center;gap:10px}
+.neon .av{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#00f0ff,#b026ff);display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 0 16px #00f0ff88}
+.neon .lv{font-family:'Chakra Petch';font-weight:900;font-size:13px;color:#00f0ff}
+.neon .xpbar{height:8px;border-radius:6px;background:#1e1e33;overflow:hidden;margin-top:4px}
+.neon .xpbar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#b026ff,#00f0ff);box-shadow:0 0 10px #00f0ff}
+.neon .streak{background:#2a1608;border:1px solid #ff8a00;color:#ffb35c;border-radius:12px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.neon .hero{margin-top:16px;border-radius:24px;padding:18px;background:linear-gradient(160deg,#14142a,#0e0e1c);border:1px solid #2b2b52;box-shadow:0 0 30px #00f0ff18 inset}
+.neon .hero .t{color:#9aa0d0;font-size:14px;font-weight:700}
+.neon .big{font-family:'Chakra Petch';font-weight:700;font-size:76px;line-height:1;color:#39ff88;text-shadow:0 0 18px #39ff8899;margin:6px 0 2px;direction:ltr;text-align:right}
+.neon .of{color:#8a8fb0;font-size:14px}
+.neon .hp{height:22px;border-radius:12px;background:#1b1b30;margin-top:12px;overflow:hidden;border:1px solid #2f2f55;display:flex;direction:ltr}
+.neon .hp i{display:block;height:100%;width:38%;background:linear-gradient(90deg,#39ff88,#c6ff3c);box-shadow:0 0 14px #39ff88}
+.neon .hpl{display:flex;justify-content:space-between;font-size:12px;color:#9aa0d0;margin-top:6px}
+.neon .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.neon .m{background:#12121f;border:1px solid #26264a;border-radius:16px;padding:10px}
+.neon .m b{font-size:13px;color:#cfd3ff}
+.neon .m .v{font-family:'Chakra Petch';font-weight:800;font-size:17px;margin:4px 0;direction:ltr;text-align:right}
+.neon .m .v small{font-size:11px;color:#777}
+.neon .bar{height:7px;border-radius:5px;background:#24243f;overflow:hidden;direction:ltr}
+.neon .bar i{display:block;height:100%}
+.neon .water{margin-top:10px;background:#0f1a24;border:1px solid #1d4660;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.neon .drops{display:flex;gap:4px;flex:1;direction:ltr;justify-content:flex-end}
+.neon .drops span{width:20px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#16324a}
+.neon .drops span.f{background:#2ec5ff;box-shadow:0 0 8px #2ec5ff}
+.neon .wo{margin-top:10px;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#3a0f5c,#151538);border:1px solid #7a2cff;display:flex;align-items:center;gap:12px}
+.neon .wo .go{margin-right:auto;background:#b026ff;border-radius:12px;padding:8px 16px;font-weight:900;box-shadow:0 0 14px #b026ff}
+.neon .meals{margin-top:10px}
+.neon .meal{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #1d1d33;font-size:14px}
+.neon .meal .k{font-family:'Chakra Petch';color:#c6ff3c;font-size:13px}
+.neon .fab{position:absolute;bottom:86px;left:0;right:0;display:flex;justify-content:center;gap:14px;align-items:center}
+.neon .mic{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#00f0ff,#0078ff);display:grid;place-items:center;font-size:32px;box-shadow:0 0 0 6px #00f0ff33,0 0 30px #00f0ff}
+.neon .cam{width:52px;height:52px;border-radius:50%;background:#1b1b33;border:1px solid #3a3a66;display:grid;place-items:center;font-size:22px;opacity:.55}
+.neon .nav{position:absolute;bottom:0;left:0;right:0;height:72px;background:#0a0a14;border-top:1px solid #20203a;display:flex;justify-content:space-around;align-items:center;font-size:12px;color:#666}
+.neon .nav div{text-align:center}.neon .nav .on{color:#00f0ff}
+.neon .nav span{display:block;font-size:20px}
+
+/* review screen neon */
+.neon .hdr{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900}
+.neon .bubble{margin-top:12px;background:#12122a;border:1px solid #2f2f6a;border-radius:16px;padding:10px 12px;font-size:14px;color:#cfd3ff}
+.neon .bubble em{font-style:normal;color:#00f0ff;font-weight:800}
+.neon .ing{margin-top:8px;background:#11111e;border:1px solid #24244a;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.neon .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.neon .g{background:#39ff88;box-shadow:0 0 8px #39ff88}.neon .y{background:#ffc83c;box-shadow:0 0 8px #ffc83c}.neon .r{background:#ff3c6e;box-shadow:0 0 8px #ff3c6e}
+.neon .ing .n{flex:1;font-weight:700;font-size:15px}
+.neon .ing .n small{display:block;color:#7c82aa;font-weight:600;font-size:12px}
+.neon .qty{background:#1d1d3a;border:1px solid #3a3a77;border-radius:10px;padding:4px 10px;font-family:'Chakra Petch';font-size:13px;direction:ltr}
+.neon .kc{font-family:'Chakra Petch';font-weight:800;color:#c6ff3c;width:48px;text-align:left;font-size:14px}
+.neon .ask{border-color:#ff3c6e;box-shadow:0 0 18px #ff3c6e33;flex-wrap:wrap}
+.neon .chips{display:flex;gap:6px;width:100%;margin-top:8px}
+.neon .chip{flex:1;text-align:center;border:1px solid #ff3c6e88;border-radius:10px;padding:6px 2px;font-size:12px;font-weight:700;color:#ffc2d1}
+.neon .chip.sel{background:#ff3c6e;color:#fff}
+.neon .tot{margin-top:12px;border-radius:18px;padding:12px 14px;background:#0f1d16;border:1px solid #39ff8866}
+.neon .tot .row2{display:flex;justify-content:space-between;align-items:baseline}
+.neon .tot .kk{font-family:'Chakra Petch';font-weight:900;font-size:34px;color:#39ff88;text-shadow:0 0 12px #39ff8888}
+.neon .mac{display:flex;gap:12px;font-size:13px;color:#bfe;margin-top:4px}
+.neon .after{font-size:13px;color:#9aa0d0;margin-top:6px}
+.neon .btns{position:absolute;bottom:22px;left:18px;right:18px;display:flex;gap:10px}
+.neon .save{flex:1;background:linear-gradient(90deg,#39ff88,#00d4a0);color:#03130b;font-weight:900;font-size:18px;border-radius:16px;padding:14px;text-align:center;box-shadow:0 0 22px #39ff8877}
+.neon .ghost{border:1px solid #3a3a66;border-radius:16px;padding:14px 16px;font-weight:800;color:#cfd3ff}
+
+/* ===================== PIXEL ===================== */
+.pixel .scr{background:#1a1c2c;background-image:linear-gradient(#ffffff06 2px,transparent 2px),linear-gradient(90deg,#ffffff06 2px,transparent 2px);background-size:16px 16px}
+.pixel .px{font-family:'Press Start 2P',monospace}
+.pixel .box{background:#262b44;border:4px solid #f4f4f4;box-shadow:4px 4px 0 #000, inset -4px -4px 0 #181a2c;padding:10px}
+.pixel .top{display:flex;align-items:center;gap:10px}
+.pixel .av{width:48px;height:48px;background:#ef7d57;border:4px solid #f4f4f4;box-shadow:3px 3px 0 #000;display:grid;place-items:center;font-size:22px}
+.pixel .lv{font-family:'Press Start 2P';font-size:10px;color:#ffcd75}
+.pixel .seg{display:flex;gap:3px;margin-top:6px;direction:ltr;justify-content:flex-end}
+.pixel .seg span{width:12px;height:10px;background:#333c57}
+.pixel .seg span.f{background:#73eff7}
+.pixel .streak{font-family:'Press Start 2P';font-size:10px;color:#ffcd75;background:#b13e53;border:3px solid #f4f4f4;padding:7px 6px;box-shadow:3px 3px 0 #000}
+.pixel .hero{margin-top:16px}
+.pixel .t{font-weight:900;color:#94b0c2;font-size:14px}
+.pixel .big{font-family:'Press Start 2P';font-size:46px;color:#a7f070;text-shadow:4px 4px 0 #257179;margin:12px 0 6px;direction:ltr;text-align:right}
+.pixel .of{color:#94b0c2;font-size:14px}
+.pixel .hp{display:flex;gap:3px;margin-top:10px;direction:ltr}
+.pixel .hp span{flex:1;height:20px;background:#333c57;border:2px solid #000}
+.pixel .hp span.f{background:#38b764}
+.pixel .hpl{display:flex;justify-content:space-between;font-size:12px;color:#94b0c2;margin-top:6px}
+.pixel .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pixel .m{padding:8px}
+.pixel .m b{font-size:13px}
+.pixel .m .v{font-family:'Press Start 2P';font-size:10px;margin:6px 0;direction:ltr;text-align:right}
+.pixel .bar{display:flex;gap:2px;direction:ltr}
+.pixel .bar span{flex:1;height:8px;background:#333c57}
+.pixel .water{margin-top:12px;display:flex;align-items:center;gap:8px;padding:8px 10px}
+.pixel .drops{display:flex;gap:3px;flex:1;direction:ltr;justify-content:flex-end}
+.pixel .drops span{width:20px;height:22px;background:#333c57;border:2px solid #000}
+.pixel .drops span.f{background:#41a6f6}
+.pixel .wo{margin-top:12px;display:flex;align-items:center;gap:10px;background:#5d275d}
+.pixel .go{margin-right:auto;font-family:'Press Start 2P';font-size:10px;background:#ffcd75;color:#1a1c2c;padding:10px 8px;border:3px solid #000;box-shadow:3px 3px 0 #000}
+.pixel .meals{margin-top:12px;padding:6px 10px}
+.pixel .meal{display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dashed #333c57;font-size:14px}
+.pixel .meal .k{font-family:'Press Start 2P';font-size:10px;color:#a7f070}
+.pixel .fab{position:absolute;bottom:86px;left:0;right:0;display:flex;justify-content:center;gap:14px;align-items:center}
+.pixel .mic{width:72px;height:72px;background:#41a6f6;border:4px solid #f4f4f4;box-shadow:5px 5px 0 #000;display:grid;place-items:center;font-size:30px}
+.pixel .cam{width:50px;height:50px;background:#333c57;border:4px solid #94b0c2;display:grid;place-items:center;font-size:20px;opacity:.6}
+.pixel .nav{position:absolute;bottom:0;left:0;right:0;height:72px;background:#101120;border-top:4px solid #f4f4f4;display:flex;justify-content:space-around;align-items:center;font-size:12px;color:#566c86}
+.pixel .nav div{text-align:center}.pixel .nav .on{color:#ffcd75}
+.pixel .nav span{display:block;font-size:20px}
+.pixel .hdr{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900}
+.pixel .bubble{margin-top:12px;font-size:14px;background:#29366f}
+.pixel .bubble em{font-style:normal;color:#73eff7;font-weight:800}
+.pixel .ing{margin-top:10px;display:flex;align-items:center;gap:10px;padding:8px 10px}
+.pixel .dot{width:12px;height:12px;flex:none;border:2px solid #000}
+.pixel .g{background:#38b764}.pixel .y{background:#ffcd75}.pixel .r{background:#b13e53}
+.pixel .ing .n{flex:1;font-weight:700;font-size:15px}
+.pixel .ing .n small{display:block;color:#94b0c2;font-weight:600;font-size:12px}
+.pixel .qty{background:#1a1c2c;border:3px solid #94b0c2;padding:5px 6px;font-family:'Press Start 2P';font-size:9px;direction:ltr}
+.pixel .kc{font-family:'Press Start 2P';color:#a7f070;width:44px;text-align:left;font-size:10px}
+.pixel .ask{border-color:#ef7d57;flex-wrap:wrap;background:#3b2033}
+.pixel .chips{display:flex;gap:6px;width:100%;margin-top:8px}
+.pixel .chip{flex:1;text-align:center;border:3px solid #ef7d57;padding:5px 2px;font-size:12px;font-weight:800;background:#1a1c2c}
+.pixel .chip.sel{background:#ef7d57;color:#1a1c2c}
+.pixel .tot{margin-top:12px;background:#1f3b2c}
+.pixel .tot .row2{display:flex;justify-content:space-between;align-items:center}
+.pixel .tot .kk{font-family:'Press Start 2P';font-size:24px;color:#a7f070;text-shadow:3px 3px 0 #257179}
+.pixel .mac{display:flex;gap:12px;font-size:13px;margin-top:6px}
+.pixel .after{font-size:13px;color:#94b0c2;margin-top:6px}
+.pixel .btns{position:absolute;bottom:22px;left:18px;right:18px;display:flex;gap:10px}
+.pixel .save{flex:1;background:#38b764;color:#1a1c2c;font-weight:900;font-size:18px;padding:12px;text-align:center;border:4px solid #f4f4f4;box-shadow:5px 5px 0 #000}
+.pixel .ghost{border:4px solid #94b0c2;padding:12px 14px;font-weight:800;background:#262b44}
+</style>
+</head>
+<body>
+
+<!-- ============ STYLE A : NEON ============ -->
+<div class="cap">الستايل (أ) — داكن نيون</div>
+<div class="row neon">
+ <div>
+ <div class="phone"><div class="scr">
+  <div class="top">
+   <div class="av">ع</div>
+   <div style="flex:1">
+    <div style="display:flex;justify-content:space-between"><span class="lv">LV 7 · مقاتل</span><span class="lv num" style="color:#9aa0d0"><bdi dir="ltr">1,240 / 2,000 XP</bdi></span></div>
+    <div class="xpbar"><i></i></div>
+   </div>
+   <div class="streak">🔥 5 أيام</div>
+  </div>
+
+  <div class="hero">
+   <div class="t">السعرات المتبقية اليوم</div>
+   <div class="big num">1,240</div>
+   <div class="of">من هدف <b>2,000</b> سعرة · تنشيف + بناء عضل</div>
+   <div class="hp"><i></i></div>
+   <div class="hpl"><span>أكلت 760</span><span>38%</span></div>
+  </div>
+
+  <div class="grid3">
+   <div class="m"><b>بروتين</b><div class="v" style="color:#ff5ca8">62<small>/180g</small></div><div class="bar"><i style="width:34%;background:#ff5ca8;box-shadow:0 0 8px #ff5ca8"></i></div></div>
+   <div class="m"><b>كارب</b><div class="v" style="color:#ffc83c">80<small>/175g</small></div><div class="bar"><i style="width:46%;background:#ffc83c;box-shadow:0 0 8px #ffc83c"></i></div></div>
+   <div class="m"><b>دهون</b><div class="v" style="color:#00f0ff">28<small>/65g</small></div><div class="bar"><i style="width:43%;background:#00f0ff;box-shadow:0 0 8px #00f0ff"></i></div></div>
+  </div>
+
+  <div class="water">
+   <span style="font-weight:800">💧 ماي</span>
+   <span class="en" style="font-size:13px;color:#2ec5ff"><bdi dir="ltr">1.5 / 3.5L</bdi></span>
+   <div class="drops"><span class="f"></span><span class="f"></span><span class="f"></span><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="wo">
+   <div style="font-size:26px">🏋️</div>
+   <div><div style="font-weight:900">تمرين اليوم: دفع</div><div style="font-size:12px;color:#c9b6ff">صدر · كتف · تراي — 6 تمارين · 90 د</div></div>
+   <div class="go">ابدأ</div>
+  </div>
+
+  <div class="meals">
+   <div class="meal"><span>☀️ فطور — عرسية + شاي</span><span class="k">420</span></div>
+   <div class="meal"><span>🍎 سناك — تفاحة + لوز</span><span class="k">340</span></div>
+  </div>
+
+  <div class="fab"><div class="cam">📷</div><div class="mic">🎙️</div><div class="cam" style="opacity:.9">⌨️</div></div>
+  <div class="nav"><div class="on"><span>🏠</span>اليوم</div><div><span>🏋️</span>التمارين</div><div><span>📈</span>التقدّم</div><div><span>👤</span>الملف</div></div>
+ </div></div>
+ <div class="label">الشاشة الرئيسية — لوحة اليوم</div>
+ </div>
+
+ <div>
+ <div class="phone"><div class="scr">
+  <div class="hdr"><span>✕</span><span>مراجعة الوجبة</span><span style="margin-right:auto;font-size:14px;color:#9aa0d0">غداء · 1:40م</span></div>
+  <div class="bubble">🎙️ <em>"تغديت صحن رز مع دجاج مشوي وسلطة وشربت لبن"</em><div style="font-size:12px;color:#7c82aa;margin-top:4px">اضغط على النص لتعديله · 🟢 متأكد 🟡 تقدير 🔴 يحتاج جوابك</div></div>
+
+  <div class="ing"><span class="dot g"></span><div class="n">رز أبيض مطبوخ<small>صحن وسط</small></div><span class="qty">200 g</span><span class="kc">260</span></div>
+  <div class="ing"><span class="dot g"></span><div class="n">دجاج مشوي (صدر)<small>قطعة وسط</small></div><span class="qty">150 g</span><span class="kc">248</span></div>
+  <div class="ing"><span class="dot y"></span><div class="n">سلطة خضار<small>تقدير — بدون صوص؟</small></div><span class="qty">1 صحن</span><span class="kc">45</span></div>
+  <div class="ing ask"><span class="dot r"></span><div class="n">لبن<small style="color:#ff8aa8">⚠ ما ذكرت الكمية — كم شربت؟</small></div><span class="qty">؟</span><span class="kc">—</span>
+   <div class="chips"><div class="chip">صغير 180ml</div><div class="chip sel">وسط 250ml</div><div class="chip">كبير 360ml</div><div class="chip">🎙️ / اكتب</div></div>
+  </div>
+  <div style="margin-top:8px;color:#00f0ff;font-weight:800;font-size:14px">＋ أضف مكوّن</div>
+
+  <div class="tot">
+   <div class="row2"><span style="font-weight:900">المجموع</span><span class="kk num">703</span></div>
+   <div class="mac"><span>🥩 P 52g</span><span>🍚 C 78g</span><span>🧈 F 17g</span></div>
+   <div class="after">بعد الحفظ: باقي لك <b style="color:#39ff88">537</b> سعرة اليوم</div>
+  </div>
+  
+
+  <div class="btns"><div class="ghost">🎙️ أعد</div><div class="save">حفظ <bdi dir="ltr">+25 XP</bdi></div></div>
+ </div></div>
+ <div class="label">تسجيل الوجبة — المراجعة قبل الحفظ</div>
+ </div>
+</div>
+
+<div style="height:30px"></div>
+
+<!-- ============ STYLE B : PIXEL ============ -->
+<div class="cap">الستايل (ب) — بكسل ريترو</div>
+<div class="row pixel">
+ <div>
+ <div class="phone"><div class="scr">
+  <div class="top">
+   <div class="av">🧔</div>
+   <div style="flex:1">
+    <div style="display:flex;justify-content:space-between"><span class="lv">LV 7</span><span class="lv" style="color:#94b0c2"><bdi dir="ltr">1240/2000</bdi></span></div>
+    <div class="seg"><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+   </div>
+   <div class="streak">🔥5</div>
+  </div>
+
+  <div class="hero box">
+   <div class="t">السعرات المتبقية</div>
+   <div class="big">1240</div>
+   <div class="of">من 2000 سعرة</div>
+   <div class="hp"><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+   <div class="hpl"><span>أكلت 760</span><span class="px" style="font-size:9px">38%</span></div>
+  </div>
+
+  <div class="grid3">
+   <div class="m box"><b>بروتين</b><div class="v" style="color:#ef7d57">62/180</div><div class="bar"><span style="background:#ef7d57"></span><span style="background:#ef7d57"></span><span></span><span></span><span></span><span></span></div></div>
+   <div class="m box"><b>كارب</b><div class="v" style="color:#ffcd75">80/175</div><div class="bar"><span style="background:#ffcd75"></span><span style="background:#ffcd75"></span><span style="background:#ffcd75"></span><span></span><span></span><span></span></div></div>
+   <div class="m box"><b>دهون</b><div class="v" style="color:#73eff7">28/65</div><div class="bar"><span style="background:#73eff7"></span><span style="background:#73eff7"></span><span style="background:#73eff7"></span><span></span><span></span><span></span></div></div>
+  </div>
+
+  <div class="water box">
+   <span style="font-weight:800">💧 ماي</span><span class="px" style="font-size:9px;color:#41a6f6"><bdi dir="ltr">1.5/3.5L</bdi></span>
+   <div class="drops"><span class="f"></span><span class="f"></span><span class="f"></span><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="wo box">
+   <div style="font-size:24px">⚔️</div>
+   <div><div style="font-weight:900">مهمة اليوم: دفع</div><div style="font-size:12px;color:#e8c5e8">صدر · كتف · تراي — 90 د</div></div>
+   <div class="go">START</div>
+  </div>
+
+  <div class="meals box">
+   <div class="meal"><span>☀️ عرسية + شاي</span><span class="k">420</span></div>
+   <div class="meal" style="border:0"><span>🍎 تفاحة + لوز</span><span class="k">340</span></div>
+  </div>
+
+  <div class="fab"><div class="cam">📷</div><div class="mic">🎙️</div><div class="cam" style="opacity:.9">⌨️</div></div>
+  <div class="nav"><div class="on"><span>🏠</span>اليوم</div><div><span>⚔️</span>التمارين</div><div><span>📈</span>التقدّم</div><div><span>👤</span>الملف</div></div>
+ </div></div>
+ <div class="label">الشاشة الرئيسية — لوحة اليوم</div>
+ </div>
+
+ <div>
+ <div class="phone"><div class="scr">
+  <div class="hdr"><span>✕</span><span>مراجعة الوجبة</span><span style="margin-right:auto;font-size:14px;color:#94b0c2">غداء</span></div>
+  <div class="bubble box">🎙️ <em>"تغديت صحن رز مع دجاج مشوي وسلطة وشربت لبن"</em></div>
+
+  <div class="ing box"><span class="dot g"></span><div class="n">رز أبيض مطبوخ<small>صحن وسط</small></div><span class="qty">200g</span><span class="kc">260</span></div>
+  <div class="ing box"><span class="dot g"></span><div class="n">دجاج مشوي<small>قطعة وسط</small></div><span class="qty">150g</span><span class="kc">248</span></div>
+  <div class="ing box"><span class="dot y"></span><div class="n">سلطة خضار<small>تقدير</small></div><span class="qty">1x</span><span class="kc">45</span></div>
+  <div class="ing box ask"><span class="dot r"></span><div class="n">لبن<small style="color:#ffcd75">⚠ كم شربت؟</small></div><span class="qty">??</span><span class="kc">--</span>
+   <div class="chips"><div class="chip">صغير</div><div class="chip sel">وسط</div><div class="chip">كبير</div><div class="chip">🎙️ اكتب</div></div>
+  </div>
+
+  <div class="tot box">
+   <div class="row2"><span style="font-weight:900">المجموع</span><span class="kk">703</span></div>
+   <div class="mac"><span>P 52g</span><span>C 78g</span><span>F 17g</span></div>
+   <div class="after">بعد الحفظ: باقي <b style="color:#a7f070">537</b></div>
+  </div>
+
+  <div class="btns"><div class="ghost">🎙️ أعد</div><div class="save">حفظ <bdi dir="ltr">+25XP</bdi></div></div>
+ </div></div>
+ <div class="label">تسجيل الوجبة — المراجعة قبل الحفظ</div>
+ </div>
+</div>
+</body>
+</html>
